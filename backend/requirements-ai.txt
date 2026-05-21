@@ -1,0 +1,7 @@
+# Optional AI dependencies for CNN/LSTM model inference.
+# Install with: pip install -r requirements-ai.txt
+#
+# NOTE: The backend includes lightweight CNN (ELA) and LSTM (patch consistency)
+# implementations that do NOT require TensorFlow. These are used by default.
+# Install TensorFlow only if you want to use trained .h5 model files.
+tensorflow==2.16.2

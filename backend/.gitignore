@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.env
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# Runtime data
+uploads/originals/*
+uploads/thumbnails/*
+!uploads/originals/.gitkeep
+!uploads/thumbnails/.gitkeep
+
+# Optional model weights are user-provided
+models/*.h5

@@ -1,0 +1,6 @@
+# Drop your CNN and LSTM models here (optional):
+#   - cnn_forgery_model.h5
+#   - lstm_forgery_model.h5
+# The backend uses lightweight implementations by default.
+# When .h5 files are present and TensorFlow is installed,
+# the backend will use the trained models instead.

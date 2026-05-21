@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.xcworkspace/xcuserdata/
+
+# Swift
+.build/
+
+# Python
+backend/.venv/
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.pytest_cache/
+
+# Environment
+.env
+backend/.env
+
+# Uploads / generated files
+backend/uploads/
+backend/test_upload.jpg
+
+# Docker/Postgres local data
+backend/postgres_data/
+*.log
+
+# Large model files
+backend/models/*.h5
+backend/models/*.pt
+backend/models/*.onnx
+backend/models/*.keras

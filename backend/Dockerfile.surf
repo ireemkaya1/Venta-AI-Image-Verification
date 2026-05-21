@@ -1,0 +1,79 @@
+FROM python:3.11-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+ENV OPENCV_VERSION=4.10.0
+ENV SURF_MODE=production
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    ninja-build \
+    git \
+    pkg-config \
+    ca-certificates \
+    libjpeg-dev \
+    libpng-dev \
+    libtiff-dev \
+    libopenjp2-7-dev \
+    libavcodec-dev \
+    libavformat-dev \
+    libswscale-dev \
+    libopenblas-dev \
+    liblapack-dev \
+    gfortran \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install --upgrade pip setuptools wheel
+RUN python -m pip install numpy==1.26.4
+
+RUN git clone --depth 1 --branch ${OPENCV_VERSION} https://github.com/opencv/opencv.git /tmp/opencv && \
+    git clone --depth 1 --branch ${OPENCV_VERSION} https://github.com/opencv/opencv_contrib.git /tmp/opencv_contrib
+
+RUN mkdir -p /tmp/opencv/build && cd /tmp/opencv/build && \
+    PYTHON_EXECUTABLE="$(which python)" && \
+    PYTHON_INCLUDE_DIR="$(python -c 'import sysconfig; print(sysconfig.get_path("include"))')" && \
+    PYTHON_LIBRARY="$(python -c 'import sysconfig, os; print(os.path.join(sysconfig.get_config_var("LIBDIR"), sysconfig.get_config_var("LDLIBRARY")))')" && \
+    PYTHON_PACKAGES_PATH="$(python -c 'import site; print(site.getsitepackages()[0])')" && \
+    PYTHON_NUMPY_INCLUDE_DIRS="$(python -c 'import numpy; print(numpy.get_include())')" && \
+    echo "PYTHON_EXECUTABLE=$PYTHON_EXECUTABLE" && \
+    echo "PYTHON_INCLUDE_DIR=$PYTHON_INCLUDE_DIR" && \
+    echo "PYTHON_LIBRARY=$PYTHON_LIBRARY" && \
+    echo "PYTHON_PACKAGES_PATH=$PYTHON_PACKAGES_PATH" && \
+    echo "PYTHON_NUMPY_INCLUDE_DIRS=$PYTHON_NUMPY_INCLUDE_DIRS" && \
+    cmake -G Ninja .. \
+      -D CMAKE_BUILD_TYPE=Release \
+      -D CMAKE_INSTALL_PREFIX=/usr/local \
+      -D OPENCV_EXTRA_MODULES_PATH=/tmp/opencv_contrib/modules \
+      -D OPENCV_ENABLE_NONFREE=ON \
+      -D BUILD_opencv_python3=ON \
+      -D BUILD_opencv_python2=OFF \
+      -D PYTHON3_EXECUTABLE="${PYTHON_EXECUTABLE}" \
+      -D PYTHON3_INCLUDE_DIR="${PYTHON_INCLUDE_DIR}" \
+      -D PYTHON3_LIBRARY="${PYTHON_LIBRARY}" \
+      -D PYTHON3_NUMPY_INCLUDE_DIRS="${PYTHON_NUMPY_INCLUDE_DIRS}" \
+      -D PYTHON3_PACKAGES_PATH="${PYTHON_PACKAGES_PATH}" \
+      -D OPENCV_PYTHON3_INSTALL_PATH="${PYTHON_PACKAGES_PATH}" \
+      -D BUILD_TESTS=OFF \
+      -D BUILD_PERF_TESTS=OFF \
+      -D BUILD_EXAMPLES=OFF \
+      -D BUILD_DOCS=OFF \
+      -D BUILD_LIST=core,imgproc,imgcodecs,features2d,xfeatures2d,flann,python3 \
+    && ninja -j2 \
+    && ninja install \
+    && ldconfig
+
+RUN python -c "import cv2; print('OpenCV:', cv2.__version__); surf=cv2.xfeatures2d.SURF_create(400); print('SURF OK:', surf)"
+
+COPY requirements-surf.txt /app/requirements-surf.txt
+RUN python -m pip install -r requirements-surf.txt
+
+COPY . /app
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
