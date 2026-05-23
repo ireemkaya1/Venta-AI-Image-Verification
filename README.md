@@ -91,3 +91,49 @@ Go to the backend folder:
 
 ```bash
 cd backend
+
+## Project Management Documentation Notes
+
+This section was added as part of the Software Project Management course documentation process.
+
+The project was developed as an academic prototype for image forgery detection.
+
+The main objective of the application is to allow users to upload or select an image and receive an AI-assisted manipulation analysis result.
+
+The mobile application was implemented with a user-friendly interface so that the image selection and analysis process can be completed easily.
+
+The backend service receives the selected image and applies multiple analysis methods.
+
+The system supports common image formats such as JPG, PNG, GIF, WEBP and HEIC.
+
+The classical image processing part includes ORB, AKAZE, SIFT and SURF/KAZE based analysis methods.
+
+The AI-assisted analysis part includes CNN-style and LSTM-style evaluation approaches.
+
+The application also calculates a general manipulation score based on the algorithm outputs.
+
+The result screen presents both the general score and the algorithm-based results.
+
+The history screen allows the user to view previously analyzed images.
+
+The backend service is containerized and can be tested through Docker.
+
+PostgreSQL is used to keep analysis-related records.
+
+The project includes user manual documentation.
+
+The project includes task board tracking through GitHub Projects.
+
+The project includes effort estimation using the Use Case Point method.
+
+The project includes Graphviz output for system architecture visualization.
+
+The project includes Doxygen output for code documentation.
+
+The project includes SonarQube Cloud analysis for code quality review.
+
+The submitted package will include source code, documentation files, screenshots and the project demonstration video.
+
+The analysis results are designed as AI-assisted estimations and should not be considered legal or forensic proof.
+
+This documentation update was added to make the project structure and management outputs clearer for evaluation.
